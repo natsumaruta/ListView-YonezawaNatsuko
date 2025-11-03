@@ -46,9 +46,7 @@ struct FirstView: View {
             List{
                 //ExampleTaskの中のtaskListをList内にForEachを使って全て表示
                 //id: \.self:各要素を一意に識別するためのIDとして、その要素自体（つまりその.self）を使用する
-//                ForEach(ExampleTask().taskList,id: \.self){task in
-//                    Text(task)
-//                }
+
                 ForEach(tasksArray){task in
                     Text(task.taskItem)
                 }
@@ -57,6 +55,8 @@ struct FirstView: View {
                     //リストを並び替えたときに実行する処理
                     replaceRow(from,to)
                 })
+                //行の削除処理を設定
+                .onDelete(perform: deleteRow)
             }
             //ナビゲーションバーに編集ボタンを追加
             .toolbar(content: {
@@ -74,6 +74,14 @@ struct FirstView: View {
     //並び替え処理と並び替え後の保存
     func replaceRow(_ from: IndexSet, _ to: Int) {
         tasksArray.move(fromOffsets: from, toOffset: to)//配列内での並び替え
+        if let encodedArray = try? JSONEncoder().encode(tasksArray){
+            tasksData = encodedArray //エンコードできたらAppStorageに渡す（保存・更新）
+        }
+    }
+    
+    //削除と削除後の保存
+    func deleteRow(offsets: IndexSet) {
+        tasksArray.remove(atOffsets: offsets)//行削除
         if let encodedArray = try? JSONEncoder().encode(tasksArray){
             tasksData = encodedArray //エンコードできたらAppStorageに渡す（保存・更新）
         }
